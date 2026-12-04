@@ -187,6 +187,8 @@ document.getElementById("remove_item").addEventListener("click", remove_selected
 document.getElementById("undo").addEventListener("click", undo_item);
 document.getElementById('scroll_lock').addEventListener("click", toggle_scroll_lock);
 document.getElementById('copy_generate_password').addEventListener("click", copy_generate_password);
+document.getElementById('reallocate_item_id').addEventListener("click", clickhandler_reallocate_item_id);
+document.getElementById('reallocate_group_id').addEventListener("click", clickhandler_reallocate_group_id);
 document.getElementById("copy_now_json").addEventListener("click", copy_now_json);
 document.getElementById("download_now_json").addEventListener("click", download_now_json);
 document.getElementById("import_mail_flag").addEventListener("click", read_mail_flag);
@@ -3630,6 +3632,62 @@ function make_popup_group_list() {
     );
   }
   g_group_selecct_popup.make(get_group_ids(g_stock_filter));
+}
+
+/**
+ * @summary アイテムIDを再付番(click handler)
+ */
+function clickhandler_reallocate_item_id(event) {
+  reallocate_item_id(false);
+  refresh_screen();
+}
+
+/**
+ * @summary グループIDを再付番(click handler)
+ */
+function clickhandler_reallocate_group_id(event) {
+  reallocate_group_id(false);
+  refresh_screen();
+}
+
+/**
+ * @summary アイテムIDを再付番
+ * @param true:テスト(logへID出力のみ) / false:再付番実行
+ */
+function reallocate_item_id(is_test = true) {
+  let group_ids = get_group_ids(g_stock_filter);
+  let item_id = 0;
+
+  for (let i = 0; i < group_ids.length; i++) {
+    let group = getInternal(group_ids[i]);
+    console.log(group.name);
+    for (let k = 0; k < group.sub_tasks.length; k++) {
+      let item = group.sub_tasks[k];
+      console.log(`${item.id} -> ${item_id} / ${item.name}`);
+      if (is_test === false) {
+        item.id = item_id;
+      }
+      item_id++;
+    }
+  }
+}
+
+/**
+ * @summary グループIDを再付番
+ * @param true:テスト(logへID出力のみ) / false:再付番実行
+ */
+function reallocate_group_id(is_test = true) {
+  let group_ids = get_group_ids();
+  let group_id = g_initial_group_id;
+
+  for (let i = 0; i < group_ids.length; i++) {
+    let group = getInternal(group_ids[i]);
+    console.log(`${group.id} -> ${group_id} ${group.name}`);
+    if (is_test === false) {
+      group.id = group_id;
+    }
+    group_id++;
+  }
 }
 
 /**
