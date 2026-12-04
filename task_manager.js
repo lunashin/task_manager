@@ -58,7 +58,7 @@ const AUTOSAVE_DELAY = 500;
  */
 var g_list_data = {};
 // 内部リスト 次回追加時のID
-const g_initial_group_id = 10000;
+const g_initial_group_id = 100000;
 var g_last_group_id = g_initial_group_id;
 var g_last_id = 0;
 
