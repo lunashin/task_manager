@@ -3670,6 +3670,8 @@ function reallocate_item_id(is_test = true) {
       item_id++;
     }
   }
+
+  update_last_id();
 }
 
 /**
@@ -3688,6 +3690,8 @@ function reallocate_group_id(is_test = true) {
     }
     group_id++;
   }
+
+  update_last_id();
 }
 
 /**
