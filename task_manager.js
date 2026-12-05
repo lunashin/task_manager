@@ -3732,6 +3732,7 @@ function reallocate_group_id(is_test = true) {
   let group_ids = get_group_ids();
   let group_id = g_initial_group_id;
 
+  // idを整理
   for (let i = 0; i < group_ids.length; i++) {
     let group = getInternal(group_ids[i]);
     console.log(`${group.id} -> ${group_id} ${group.name}`);
@@ -3740,6 +3741,21 @@ function reallocate_group_id(is_test = true) {
     }
     group_id++;
   }
+
+  // キーをidに揃える
+  let new_task_dict = {};
+  for (let i = 0; i < group_ids.length; i++) {
+    let group = getInternal(group_ids[i]);
+    new_task_dict[group.id] = group; 
+  }
+  let internal_task_dict = getInternalRawTasksData();
+  let keys = Object.keys(internal_task_dict);
+  // 全てのキーを削除
+  keys.forEach((key) => {
+    delete internal_task_dict[key];
+  });
+  // 新しいキーとデータを追加
+  Object.assign(internal_task_dict, new_task_dict);
 
   update_last_id();
 }
