@@ -144,7 +144,7 @@ document.getElementById(elem_id_list_done).addEventListener("dblclick", return_i
 // Click Event
 // regist
 document.getElementById("btn_input_reflect").addEventListener("click", regist_from_textarea);
-document.getElementById("btn_input_json").addEventListener("click", click_handler_regist_from_json);
+document.getElementById("btn_add_from_json").addEventListener("click", click_handler_add_from_json);
 document.getElementById("btn_input_json_file").addEventListener("change", change_handler_regist_from_jsonfile);
 document.getElementById("btn_regist_from_clipboard").addEventListener("click", click_handler_regist_from_clipboard);
 
@@ -1600,6 +1600,20 @@ function click_handler_regist_from_json() {
 }
 
 /**
+ * @summary JSONで追加ボタン クリックハンドラ
+ */
+function click_handler_add_from_json(event) {
+  let json_text = document.getElementById("input_json_area").value;
+  let res = add_from_json(json_text);
+  if (res) {
+    // エディットボックスをクリア
+    document.getElementById("input_json_area").value = '';
+  } else {
+    alert('リストアイテムが未選択 or JSONが壊れている or テキストが空の可能性があります。');
+  }
+}
+
+/**
  * @summary JSONテキストをパースして内部リストへ反映・画面更新
  * @param JSONテキスト
  * @returns 反映成否(true:成功 / false:失敗)
@@ -1618,6 +1632,42 @@ function regist_from_json(json_text) {
 
   // 内部データを更新
   g_list_data = json_obj;
+
+  // 内部データをリストへ反映
+  refresh_screen(null, 'all');
+
+  return true;
+}
+
+/**
+ * @summary JSONテキストをパースして内部リストへ追加・画面更新
+ * @param JSONテキスト
+ * @returns 反映成否(true:成功 / false:失敗)
+ */
+function add_from_json(json_text) {
+  if (json_text === '') {
+    return false;
+  }
+  let json_objs = JSON.parse('[' + json_text + ']');
+  if (json_objs === null) {
+    return false;
+  }
+
+  let pos = get_selected_id(elem_id_list_stock);
+  if (pos === null) {
+    return false;
+  }
+
+  // 一部属性は初期化(id, type, is_trashed, last_update, last_progress_updated, created)
+  json_objs.forEach((json_obj) => {
+    json_obj.id = genItemID();
+    json_obj.type = "item";
+    json_obj.is_trashed = false;
+    json_obj.last_update = "";
+    json_obj.last_progress_updated = "";
+    json_obj.created = get_today_str(true, true, true);
+    pos = addItemBehind(pos, json_obj);
+  });
 
   // 内部データをリストへ反映
   refresh_screen(null, 'all');
