@@ -3729,12 +3729,13 @@ function reallocate_item_id(is_test = true) {
  * @param true:テスト(logへID出力のみ) / false:再付番実行
  */
 function reallocate_group_id(is_test = true) {
-  let group_ids = get_group_ids();
+  let group_keys = get_internal_keys(null, null);
   let group_id = g_initial_group_id;
 
   // idを整理
-  for (let i = 0; i < group_ids.length; i++) {
-    let group = getInternal(group_ids[i]);
+  for (let i = 0; i < group_keys.length; i++) {
+    let group = getInternalGroup(group_keys[i]);
+    console.log(group);
     console.log(`${group.id} -> ${group_id} ${group.name}`);
     if (is_test === false) {
       group.id = group_id;
@@ -3742,11 +3743,13 @@ function reallocate_group_id(is_test = true) {
     group_id++;
   }
 
+  let group_ids = get_group_ids();
+
   // キーをidに揃える
-  let new_task_dict = {};
+  let task_dict_new = {};
   for (let i = 0; i < group_ids.length; i++) {
     let group = getInternal(group_ids[i]);
-    new_task_dict[group.id] = group; 
+    task_dict_new[group.id] = group; 
   }
   let internal_task_dict = getInternalRawTasksData();
   let keys = Object.keys(internal_task_dict);
@@ -3755,7 +3758,7 @@ function reallocate_group_id(is_test = true) {
     delete internal_task_dict[key];
   });
   // 新しいキーとデータを追加
-  Object.assign(internal_task_dict, new_task_dict);
+  Object.assign(internal_task_dict, task_dict_new);
 
   update_last_id();
 }
