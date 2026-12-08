@@ -5205,7 +5205,7 @@ function close_timeline_popup() {
 // 現在の状態をJSONファイルとしてダウンロード
 function download_now_json() {
   // ダウンロード
-  const blob = new Blob([JSON.stringify(getInternalRawData())], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(getInternalRawData(), null, "  ")], { type: 'application/json' });
   const url = (window.URL || window.webkitURL).createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
