@@ -190,6 +190,7 @@ document.getElementById('copy_generate_password').addEventListener("click", copy
 document.getElementById('reallocate_item_id').addEventListener("click", clickhandler_reallocate_item_id);
 document.getElementById('reallocate_group_id').addEventListener("click", clickhandler_reallocate_group_id);
 document.getElementById("copy_now_json").addEventListener("click", copy_now_json);
+document.getElementById("copy_now_group_json").addEventListener("click", copy_now_group_json);
 document.getElementById("download_now_json").addEventListener("click", download_now_json);
 document.getElementById("import_mail_flag").addEventListener("click", read_mail_flag);
 document.getElementById("import_todays_meeting").addEventListener("click", read_todays_meeting);
@@ -4975,6 +4976,14 @@ function copy_now_json() {
   copy_animation2(this);
 }
 
+// 現在の状態をJSONテキストでコピー(サブタスクは除外)
+function copy_now_group_json() {
+  let copy_text = get_now_json(true);
+  navigator.clipboard.writeText(copy_text);
+
+  copy_animation2(this);
+}
+
 // パスワード生成&コピー
 function copy_generate_password() {
   let gen_pass = generateSecurePassword();
@@ -5207,9 +5216,26 @@ function download_now_json() {
   window.URL.revokeObjectURL(url);
 }
 
-// 現在の状態をJSONテキストで取得
-function get_now_json() {
-  return JSON.stringify(getInternalRawData(), null , "  ");
+/**
+ * @summary 現在の内部データをJSONテキストで取得
+ * @param グループ内のサブタスク情報を除外するかどうか (true:除外する / false:含める)
+ * @returns JSONテキスト
+ */
+function get_now_json(exclude_sub_task = false) {
+  let ret = '';
+  if (!exclude_sub_task) {
+    ret = JSON.stringify(getInternalRawData(), null , "  ");
+  } else {
+    // サブタスクを削除したJSONテキスト作成
+    let json_copy = JSON.parse(JSON.stringify(getInternalRawData()));
+    let keys = Object.keys(json_copy.tasks)
+    keys.forEach((key) => {
+      delete json_copy.tasks[key].sub_tasks;
+    });
+    ret = JSON.stringify(json_copy, null, "  ");
+  }
+
+  return ret;
 }
 
 
