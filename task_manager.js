@@ -2350,6 +2350,7 @@ function removeIntarnalData(id, is_remove_empty_group) {
     if (group.id === id) {
       // group削除
       delete g_list_data.tasks[keys[i]];
+      break;
     } else {
       // item削除
       let items = group.sub_tasks;
@@ -2363,7 +2364,7 @@ function removeIntarnalData(id, is_remove_empty_group) {
               delete g_list_data.tasks[keys[i]];
             }
           }
-          return;
+          break;
         }
       }
     }
