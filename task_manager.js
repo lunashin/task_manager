@@ -76,6 +76,12 @@ const enable_filter_cursor_pos = true;
 var g_list_history = [];
 const g_list_history_num = 20;
 
+// Indexed DB
+var g_indexeddb = null;
+const g_db_name = "task_manager";
+const g_db_vertion = 1;
+const g_db_key_internal_data = "tast_manager_list_data";
+
 // 変更履歴の記録
 const g_modify_history_num = 50;  // 最大保持数
 
@@ -4796,7 +4802,7 @@ function get_selected_option_id(elem_id) {
  * 内部データ保存(localStorage)
  * @param 確認メッセージ表示有無(true:表示 / false:表示しない)
  */
-function save_data(show_confirm = true) {
+async function save_data(show_confirm = true) {
   // let keys = Object.keys(g_list_data);
   let keys = get_internal_keys(null, null);
   if (keys.length <= 0) {
@@ -4809,7 +4815,7 @@ function save_data(show_confirm = true) {
   }
   if (yesno) {
     let list_data_str = JSON.stringify(getInternalRawData());
-    saveStorage("tast_manager_list_data", list_data_str);
+    await saveStorage(g_db_key_internal_data, list_data_str);
   
     if (show_confirm) {
       alert('現在の状態を保存しました。');
@@ -4834,7 +4840,7 @@ function scheduleAutosave() {
  * 内部データ読み込み(localStorage)
  * @param 確認メッセージ表示有無(true:表示 / false:表示しない)
  */
-function load_data(show_confirm = true) {
+async function load_data(show_confirm = true) {
   let yesno = true;
   if (show_confirm) {
     yesno = confirm('現在の状態を破棄して読み込みますか？');
@@ -4844,7 +4850,7 @@ function load_data(show_confirm = true) {
     pushHistory();
 
     // 内部データへ上書き
-    let list_data_str = loadStorage("tast_manager_list_data");
+    let list_data_str = await loadStorage(g_db_key_internal_data);
     // g_list_data = JSON.parse(list_data_str);
     setInternalRawData(JSON.parse(list_data_str));
 
@@ -5445,27 +5451,52 @@ function get_todays_must_task() {
 // Function (Common)
 //---------------------------------------
 
-//localStorageへ値を保存
-function saveStorage(name, val)
+/**
+ * @summary ローカルの保存領域へ値を保存
+ */
+async function saveStorage(name, val)
 {
-  try {
-    localStorage.setItem(name, val);
-  } catch (e) {
-    alert("データの保存に失敗しました。容量の上限に達した可能性があります。");
-    console.log(e);
+  // LocalStorage
+  if (g_storage === 'all' || g_storage === 'local_storage') {
+    try {
+      localStorage.setItem(name, val);
+    } catch (e) {
+      alert('データの保存に失敗しました。容量の上限に達した可能性があります。(LocalStorage)');
+      console.log(e);
+    }
+  }
+
+  // Indexed DB
+  if (g_storage === 'all' || g_storage === 'indexed_db') {
+    let ret = await g_indexeddb.add(name, val);
+    if (ret === false) {
+      alert('データの保存に失敗しました。容量の上限に達した可能性があります。(Indexed DB)');
+      console.log('Failed get from Indexed DB');
+    }
   }
 }
 
-//localStorageから値を取得
-function loadStorage(name)
+/**
+ * @summary ローカルの保存領域から値を取得
+ */
+async function loadStorage(name)
 {
-  try {
-    return localStorage.getItem(name);
-  } catch (e) {
-    alert("データの取得に失敗しました。");
-    console.log(e);
+  let ret = null;
+  if (g_storage === 'all' || g_storage === 'local_storage') {
+    try {
+      ret = localStorage.getItem(name);
+    } catch (e) {
+      alert("データの取得に失敗しました。");
+      console.log(e);
+    }
   }
-  return null;
+
+  // Indexed DB
+  if (ret === null && (g_storage === 'all' || g_storage === 'indexed_db')) {
+    ret = await g_indexeddb.get(name);
+  }
+
+  return ret;
 }
 
 // コピーアニメーション
@@ -5697,6 +5728,43 @@ function floorEx(value, base) {
   return Math.floor(value * base) / base;
 }
 
+/**
+ * @summary Open Indexed DB
+ */
+async function open_db() {
+  g_indexeddb = new indexedDbWrapper(g_db_name, g_db_vertion);
+  let ret = await g_indexeddb.open();
+  if (ret === false) {
+    confirm("IndexedDBのOpenに失敗しました。");
+  }
+}
+
+/**
+ * @summary Indexed DB から読み取り
+ * @param キー
+ * @returns 取得した値
+ */
+async function read_db(key) {
+  let ret = await g_indexeddb.get(key);
+  if (ret === false) {
+    alert("IndexedDBへの書き込みに失敗しました。");
+  }
+  return ret;
+}
+
+/**
+ * @summary Indexed DB へ書き込み
+ * @param キー
+ * @param 書き込む値
+ * @returns 結果(true:成功 / false:失敗)
+ */
+async function write_db(key, val) {
+  let ret = await g_indexeddb.add(key, val);
+  if (ret === false) {
+    alert("IndexedDBへの書き込みに失敗しました。");
+  }
+  return ret;
+}
 
 
 
@@ -6054,13 +6122,16 @@ function formatYMD(y, m, d) {
 //---------------------------------------
 // Initialize
 //---------------------------------------
-(function init() {
+(async function init() {
   console.log('call init');
+
+  // Open DB
+  await open_db();
 
   // 編集ポップアップ初期化
   g_edit_dialog = new EditDialog();
 
-  load_data(false);
+  await load_data(false);
 })();
 
 

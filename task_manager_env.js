@@ -7,6 +7,9 @@
 //---------------------------------------
 // Data
 //---------------------------------------
+// Data Save Store ("indexed_db" | "local_storage" | "all")
+const g_storage = 'indexed_db';
+
 const timelineHeight = '250px';
 
 // URL一覧ポップアップ表示対象のグループID(TODO: 画面上から設定, configへ保存したい)
