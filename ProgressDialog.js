@@ -36,6 +36,7 @@ class ProgressDialog {
     this.group_list_popup = null;
     this.hidden_wait_task = false;
     this.only_first_task = false;
+    this.only_near_period_task = false;
 
     // ベースdiv キーイベント登録
     let elem_base = document.getElementById(this.base_elem_id);
@@ -89,12 +90,13 @@ class ProgressDialog {
     // this.make_ex(this.items, { is_first: false, is_wait: false });  // 優先/待ちアイテム以外
     // this.make_ex(this.items, { is_wait: true });   // 待ちアイテム
     let is_first = this.only_first_task ? this.only_first_task : null;
+    let remain_days = this.only_near_period_task ? -2 : null;
     if (this.hidden_wait_task) {
-      this.make_ex(this.cb_get_itemlist(), { is_everyday: true, is_first: is_first, is_wait: false }, this.title_everyday_elem_id, this.item_everyday_elem_id);   // 毎日のタスク
-      this.make_ex(this.cb_get_itemlist(), { is_everyday: false, is_first: is_first, is_wait: false }, this.title_elem_id, this.item_elem_id);   // 今日のMUSTタスク
+      this.make_ex(this.cb_get_itemlist(), { is_everyday: true, is_first: is_first, remain_days: remain_days, is_wait: false }, this.title_everyday_elem_id, this.item_everyday_elem_id);   // 毎日のタスク
+      this.make_ex(this.cb_get_itemlist(), { is_everyday: false, is_first: is_first, remain_days: remain_days, is_wait: false }, this.title_elem_id, this.item_elem_id);   // 今日のMUSTタスク
     } else {
-      this.make_ex(this.cb_get_itemlist(), { is_everyday: true, is_first: is_first}, this.title_everyday_elem_id, this.item_everyday_elem_id);   // 毎日のタスク
-      this.make_ex(this.cb_get_itemlist(), { is_everyday: false, is_first: is_first}, this.title_elem_id, this.item_elem_id);   // 今日のMUSTタスク
+      this.make_ex(this.cb_get_itemlist(), { is_everyday: true, is_first: is_first, remain_days: remain_days}, this.title_everyday_elem_id, this.item_everyday_elem_id);   // 毎日のタスク
+      this.make_ex(this.cb_get_itemlist(), { is_everyday: false, is_first: is_first, remain_days: remain_days}, this.title_elem_id, this.item_elem_id);   // 今日のMUSTタスク
     }
 
     // フォーカス移動
@@ -111,36 +113,49 @@ class ProgressDialog {
   /**
    * @summary 画面更新
    * @param アイテム(配列)
-   * @param 条件(is_wait, is_first, is_everyday) ( {is_wait: true|false, is_first: true|false, is_everyday: true|false} )
+   * @param 条件(待ち、優先、毎日、期限からの日数) ( {is_wait: true|false, is_first: true|false, is_everyday: true|false}, remain_days: n )
    * @param 追加先タイトルdiv要素ID
    * @param 追加先コメントdiv要素ID
    */
   make_ex(items, option, title_elem_id, comment_elem_id) {
     let groupid_prev = null;
-    for (let idx = 0; idx < items.length; idx++) {
-      let item = items[idx];
 
+    items.forEach(item => {
       // オプションに応じたアイテムを処理
+      let hit = true;
       if (option.is_wait != null && option.is_wait !== item.is_wait) {
-        continue;
+        hit = false;
       }
       if (option.is_first != null && option.is_first !== item.is_first) {
-        continue;
+        hit = false;
       }
       if (option.is_everyday != null && option.is_everyday !== item.is_everyday) {
-        continue;
+        hit = false;
+      }
+      if (option.remain_days != null) {
+        let period = item.period_end !== '' ? item.period_end : item.period;
+        if (period === '') {
+          hit = false;
+        } else {
+          let days_from_today = get_days_from_today(period, true);
+          if (option.remain_days > days_from_today) {
+            hit = false;
+          }
+        }
       }
 
-      // グループが変わったらグループ行を作成
-      let group = getInternalGroupFromItemID(item.id);
-      if (groupid_prev !== group.id) {
-        this.drawGroupRow(group, title_elem_id, comment_elem_id, false);
+      if (hit === true) {
+        // グループが変わったらグループ行を作成
+        let group = getInternalGroupFromItemID(item.id);
+        if (groupid_prev !== group.id) {
+          this.drawGroupRow(group, title_elem_id, comment_elem_id, false);
+        }
+        groupid_prev = group.id;
+  
+        // 行要素を描画
+        this.drawItemRow(item, title_elem_id, comment_elem_id);
       }
-      groupid_prev = group.id;
-
-      // 行要素を描画
-      this.drawItemRow(item, title_elem_id, comment_elem_id);
-    }
+    });
   }
 
   /**
@@ -220,6 +235,21 @@ class ProgressDialog {
     label_toggle_first_task.innerText = '優先タスクのみ';
     document.getElementById(this.base_elem_id).appendChild(btn_toggle_first_task);
     document.getElementById(this.base_elem_id).appendChild(label_toggle_first_task);
+
+    // 期限が2日以内のタスクのみ表示切り替えボタン
+    let btn_toggle_near_period_task = document.createElement('input');
+    btn_toggle_near_period_task.id = 'progress_dialog_toggle_near_period_button';
+    btn_toggle_near_period_task.type = 'checkbox';
+    btn_toggle_near_period_task.classList.add('checkbox_ex');
+    btn_toggle_near_period_task.addEventListener('click', this.click_handler_toggle_only_near_period_task.bind(this));
+    btn_toggle_near_period_task.checked = this.only_near_period_task;
+    let label_toggle_near_period_task = document.createElement('label');
+    label_toggle_near_period_task.id = 'progress_dialog_toggle_near_period_label';
+    label_toggle_near_period_task.htmlFor = 'progress_dialog_toggle_near_period_button';
+    label_toggle_near_period_task.classList.add('checkbox_ex');
+    label_toggle_near_period_task.innerText = '期限が2日以内のみ';
+    document.getElementById(this.base_elem_id).appendChild(btn_toggle_near_period_task);
+    document.getElementById(this.base_elem_id).appendChild(label_toggle_near_period_task);
 
     // title/item div格納フレーム
     let frame_outer_div = document.createElement('div');
@@ -547,6 +577,14 @@ class ProgressDialog {
    */
   click_handler_toggle_only_first_task(event) {
     this.only_first_task = !this.only_first_task;
+    this.make();
+  }
+
+  /**
+   * @summary 期限が2日以内のタスクのみ表示ボタン クリックハンドラ
+   */
+  click_handler_toggle_only_near_period_task(event) {
+    this.only_near_period_task = !this.only_near_period_task;
     this.make();
   }
 
