@@ -661,7 +661,7 @@ class ProgressDialog {
     moveIntarnalDataToGroup(group_id, item_id, false);
 
     // 表示更新
-    this.reflesh();
+    this.reflesh(null, false);
   }
 
   /**
