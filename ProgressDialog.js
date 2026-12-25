@@ -310,7 +310,7 @@ class ProgressDialog {
    * @param 更新
    */
   drawItemRowTitle(item, title_elem_id) {
-    let title_div_id = `progress-dialog-box-title-${item.id}`;
+    let title_div_id = this.get_title_elem_id(item.id);
     let is_update = (document.getElementById(title_div_id) !== null);
 
     let elem_title_div = document.getElementById(title_elem_id);
@@ -520,6 +520,24 @@ class ProgressDialog {
         document.getElementById(elem_comment_id).remove();
       }
     }
+  }
+
+  /**
+   * @summary フォーカス移動
+   * @param アイテムID
+   */
+  set_focus(item_id){
+    let elem_id = this.get_title_elem_id(item_id);
+    if (elem_id != null) {
+      document.getElementById(elem_id).focus();
+    }
+  }
+
+  /**
+   * @summary title divの要素ID取得
+   */
+  get_title_elem_id(item_id) {
+    return `progress-dialog-box-title-${item_id}`;
   }
 
   /**

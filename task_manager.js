@@ -407,6 +407,10 @@ async function keyhandler_list_common(event, elem_id, ignore_keys=null) {
           clear_list_filter(elem_id_list_stock);
           set_select(elem_id_list_stock, id, true, true);
           document.getElementById(elem_id_list_stock).focus();  // フォーカス移動
+          // 進捗ダイアログ表示時
+          if (g_progress_dialog !== null && g_progress_dialog.is_show()) {
+            g_progress_dialog.set_focus(id);
+          }
         }
         is_processed = true;
         break;
