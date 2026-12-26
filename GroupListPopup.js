@@ -69,10 +69,12 @@ class GruopListPopup {
     }
 
     // グループ一覧取得
-    // let additional_classes = ['popup_group_list_item_bk_white', 'popup_group_list_item_bk_red'];
-    let additional_classes = ['popup_group_list_item_bk_white', 'popup_group_list_item_bk_red', 'popup_group_list_item_bk_blue'];
+    let additional_classes = ['popup_group_list_item_bk_white', 'popup_group_list_item_bk_red'];
+    // let additional_classes = ['popup_group_list_item_bk_white', 'popup_group_list_item_bk_red', 'popup_group_list_item_bk_blue'];
     let group_no = 0;
     let prev_name = '';
+    let innner_frame = document.createElement('div'); // 最初の内部フレーム
+    base_div.appendChild(innner_frame);
     for (let i = 0; i < group_ids.length; i++) {
       let group_name = getInternal(group_ids[i]).name;
       let elem_div = document.createElement("div");
@@ -81,6 +83,10 @@ class GruopListPopup {
       if (prev_name !== '' && prev_name.split(':')[0].trim() !== group_name.split(':')[0].trim()) {
         // base_div.appendChild(document.createElement("hr"));
         group_no++;
+
+        // フレームを追加
+        innner_frame = document.createElement('div');
+        base_div.appendChild(innner_frame);
       }
 
       elem_div.innerText = group_name;
@@ -98,7 +104,8 @@ class GruopListPopup {
         elem_div.addEventListener("dragleave", this.dragleave_handler.bind(this));
       }
 
-      base_div.appendChild(elem_div);
+      // base_div.appendChild(elem_div);
+      innner_frame.appendChild(elem_div);
       prev_name = group_name;
     }
   }

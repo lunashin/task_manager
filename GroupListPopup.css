@@ -16,13 +16,13 @@
   transition-property: opacity;
   z-index: 5000;
   display: flex;          /* Flexboxを有効にし、配置の方向を「上から下」に設定 */
-  flex-direction: column; /* 下端に達した要素を「右隣（次の列）」に折り返す */
+  /* flex-direction: column; 下端に達した要素を「右隣（次の列）」に折り返す */
   flex-wrap: wrap;
-  overflow-x: auto;       /* 全体の幅を超えてさらに右へはみ出る場合、横スクロールさせる */
+  /* overflow-x: auto;       全体の幅を超えてさらに右へはみ出る場合、横スクロールさせる */
 }
 /* グループ名div */
 .popup_group_list_item {
-  width: 20em;
+  width: 7em;
   height: 3em;
   margin: 5px;
   padding-left: 5px;
